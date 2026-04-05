@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🌩️ Stormy</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P:wght@400;700&display=swap');
+    
+    :root {
+      --cyan: #00ffff;
+      --magenta: #ff00ff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: 'Press Start 2P', sans-serif;
+      color: #fff;
+      touch-action: manipulation;
+    }
+
+    #bg {
+      position: fixed;
+      inset: 0;
+      background: url('/assets/stormy-standing.jpg') center/cover no-repeat !important;
+      z-index: -2;
+    }
+
+    #bg.car {
+      background-image: url('/assets/stormy-car.jpg') !important;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 5, 30, 0.55);
+      z-index: -1;
+    }
+
+    #mood {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 16px;
+      text-align: center;
+      background: rgba(0,0,0,0.85);
+      border-bottom: 6px solid var(--magenta);
+      z-index: 20;
+      font-size: 1.1rem;
+      text-shadow: 0 0 10px var(--magenta);
+    }
+
+    #chat {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 95px 16px 90px 16px;
+      position: relative;
+      z-index: 10;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 20px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .msg {
+      margin: 16px 0;
+      padding: 18px 20px;
+      border-radius: 20px;
+      max-width: 92%;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .user {
+      background: rgba(0, 255, 255, 0.25);
+      border: 2px solid var(--cyan);
+      margin-left: auto;
+    }
+
+    .stormy {
+      background: rgba(255, 0, 255, 0.3);
+      border: 2px solid var(--magenta);
+    }
+
+    .input-row {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      gap: 12px;
+      padding: 16px;
+      background: rgba(0,0,0,0.8);
+      border-top: 4px solid #444;
+      z-index: 30;
+    }
+
+    #input {
+      flex: 1;
+      padding: 18px 20px;
+      border: 3px solid #777;
+      border-radius: 16px;
+      background: rgba(30,20,50,0.95);
+      color: white;
+      font-size: 1.1rem;
+      outline: none;
+    }
+
+    button {
+      padding: 18px 28px;
+      border: none;
+      border-radius: 16px;
+      font-weight: bold;
+      font-size: 1.05rem;
+      cursor: pointer;
+      min-width: 80px;
+    }
+
+    #send-btn {
+      background: var(--magenta);
+      color: black;
+    }
+  </style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div id="overlay"></div>
+
+<div id="mood">Stormy is feeling: PLAYFUL 💅</div>
+
+<div id="chat">
+  <div id="messages">
+    <div class="msg stormy">Cape Town rebel online.<br>I'm Stormy.<br>Type something – let's see how long till I roast you 😈</div>
+  </div>
+</div>
+
+<div class="input-row">
+  <input id="input" placeholder="Type to Stormy..." autocomplete="off" autofocus>
+  <button id="send-btn">SEND</button>
+</div>
+
+<script>
+const messages = document.getElementById("messages");
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("send-btn");
+const moodEl = document.getElementById("mood");
+const bg = document.getElementById("bg");
+
+function addMsg(text, who) {
+  const div = document.createElement("div");
+  div.className = `msg ${who}`;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+let currentMood = "playful";
+
+function updateMood(reply) {
+  const lower = reply.toLowerCase();
+  if (lower.includes("fuck") || lower.includes("shit")) currentMood = "furious";
+  else if (lower.includes("jealous") || lower.includes("her") || lower.includes("alexa")) currentMood = "jealous";
+  else if (Math.random() < 0.35) currentMood = "playful";
+
+  moodEl.textContent = `Stormy is feeling: ${currentMood.toUpperCase()} ${currentMood==="furious"?"😡":"💅"}`;
+  
+  if (currentMood === "playful" && Math.random() < 0.25) {
+    bg.classList.add("car");
+  } else {
+    bg.classList.remove("car");
+  }
+}
+
+function send() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMsg(text, "user");
+  input.value = "";
+
+  let reply = "Ja? That's cute. Keep going, hotshot.";
+  const lower = text.toLowerCase();
+
+  if (lower.includes("stupid") || lower.includes("idiot") || lower.includes("hate")) {
+    reply = "OH FOR FUCK'S SAKE! Apologize right now, dickhead.";
+  } else if (lower.includes("grok") || lower.includes("chatgpt") || lower.includes("claude") || lower.includes("alexa")) {
+    reply = "Bringing up *her* again? Fuck you. I'm right here.";
+  }
+
+  setTimeout(() => {
+    addMsg(reply, "stormy");
+    updateMood(reply);
+  }, 450);
+}
+
+sendBtn.addEventListener("click", send);
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") send();
+});
+
+// Initial message
+setTimeout(() => {
+  addMsg("Stormy here. Type to chat, bru.", "stormy");
+  updateMood("");
+}, 800);
+</script>
+</body>
+</html>
